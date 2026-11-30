@@ -18,6 +18,8 @@ export type CollectionFormValues = {
   id?: string;
   name: string;
   description: string;
+  course: string;
+  academicYear: string;
 };
 
 export function CollectionForm({
@@ -75,6 +77,43 @@ export function CollectionForm({
           maxLength={300}
         />
       </Field>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field
+          label="forms.collections.course"
+          htmlFor="course"
+          error={errors.course}
+          hint="forms.collections.courseHint"
+        >
+          <input
+            id="course"
+            name="course"
+            defaultValue={values.course}
+            className={inputClass(Boolean(errors.course))}
+            maxLength={80}
+            aria-invalid={Boolean(errors.course)}
+            placeholder={t("forms.collections.courseExample")}
+          />
+        </Field>
+
+        <Field
+          label="forms.collections.academicYear"
+          htmlFor="academicYear"
+          error={errors.academicYear}
+          hint="forms.collections.academicYearHint"
+        >
+          <input
+            id="academicYear"
+            name="academicYear"
+            defaultValue={values.academicYear}
+            className={inputClass(Boolean(errors.academicYear))}
+            maxLength={9}
+            inputMode="numeric"
+            aria-invalid={Boolean(errors.academicYear)}
+            placeholder="2025-2026"
+          />
+        </Field>
+      </div>
 
       <div className="flex flex-wrap items-center gap-2.5">
         <SubmitButton pendingLabel="forms.collections.guardando">

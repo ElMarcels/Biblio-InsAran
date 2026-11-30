@@ -123,6 +123,8 @@ export default async function CollectionDetailPage({
             id: collection.id,
             name: collection.name,
             description: collection.description ?? "",
+            course: collection.course ?? "",
+            academicYear: collection.academicYear ?? "",
           }}
         />
       </section>

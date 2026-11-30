@@ -12,6 +12,7 @@ const TABS = [
   { href: "/mi-biblioteca/reservas", label: "reader.tabReservations" },
   { href: "/mi-biblioteca/historial", label: "reader.tabHistory" },
   { href: "/mi-biblioteca/listas", label: "reader.tabLists" },
+  { href: "/mi-biblioteca/diario", label: "reader.diaryTab" },
   { href: "/mi-biblioteca/notificaciones", label: "reader.tabNotifications" },
   { href: "/mi-biblioteca/grupos", label: "reader.tabGroups" },
   { href: "/mi-biblioteca/solicitudes", label: "reader.tabSuggestions" },

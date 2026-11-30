@@ -71,6 +71,11 @@ export default async function CollectionsPage({
                 {collection.description ? (
                   <p className="mt-1 text-[13px] text-ink-soft">{collection.description}</p>
                 ) : null}
+                {collection.course && collection.academicYear ? (
+                  <p className="mt-2 text-[12px] font-semibold text-accent">
+                    {collection.course} · {collection.academicYear}
+                  </p>
+                ) : null}
               </div>
               <div className="flex flex-wrap items-center gap-2 p-4">
                 <Link href={`/panel/colecciones/${collection.id}`} className="btn-outline btn-sm">
@@ -95,7 +100,10 @@ export default async function CollectionsPage({
         <p className="mt-1 mb-5 text-[14px] text-ink-soft">
           {t("panel.collections.leDaremosAutomaticamenteUnEnlaceConElNombreDeLaLista")}
         </p>
-        <CollectionForm mode="create" values={{ name: "", description: "" }} />
+        <CollectionForm
+          mode="create"
+          values={{ name: "", description: "", course: "", academicYear: "" }}
+        />
       </section>
     </div>
     </PageTransition>

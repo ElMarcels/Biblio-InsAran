@@ -475,6 +475,30 @@ export const collectionSchema = z.object({
     .min(2, msg("validation.collectionNameRequired"))
     .max(80, msg("validation.collectionNameTooLong")),
   description: optionalText(300),
+  course: optionalText(80),
+  academicYear: z
+    .string()
+    .trim()
+    .max(9, msg("validation.collectionAcademicYearInvalid"))
+    .transform((value) => (value === "" ? undefined : value))
+    .optional()
+    .refine(
+      (value) => !value || /^\d{4}-\d{4}$/.test(value),
+      msg("validation.collectionAcademicYearInvalid"),
+    )
+    .refine((value) => {
+      if (!value) return true;
+      const [start, end] = value.split("-").map(Number);
+      return end === start + 1;
+    }, msg("validation.collectionAcademicYearInvalid")),
+}).superRefine((value, context) => {
+  if (Boolean(value.course) !== Boolean(value.academicYear)) {
+    context.addIssue({
+      code: "custom",
+      path: [value.course ? "academicYear" : "course"],
+      message: msg("validation.collectionCourseYearRequired"),
+    });
+  }
 });
 
 export type CollectionInput = z.infer<typeof collectionSchema>;
@@ -570,6 +594,23 @@ export const readerListSchema = z.object({
 });
 
 export type ReaderListInput = z.infer<typeof readerListSchema>;
+
+export const readingJournalSchema = z.object({
+  bookId: z.string().min(1, msg("validation.loanBookRequired")),
+  status: z
+    .string()
+    .refine((value): value is "STARTED" | "FINISHED" =>
+      value === "STARTED" || value === "FINISHED",
+    msg("validation.readingStatusInvalid")),
+  progress: z.coerce
+    .number()
+    .int(msg("validation.readingProgressInvalid"))
+    .min(0, msg("validation.readingProgressInvalid"))
+    .max(100, msg("validation.readingProgressInvalid")),
+  notes: optionalText(2000),
+});
+
+export type ReadingJournalInput = z.infer<typeof readingJournalSchema>;
 
 /** Listas que puede tener una persona lectora. */
 export const MAX_READER_LISTS = 10;

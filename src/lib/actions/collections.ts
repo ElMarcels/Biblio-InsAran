@@ -27,6 +27,7 @@ function text(formData: FormData, key: string): string {
 function revalidateCollections(collectionId?: string) {
   revalidatePath("/");
   revalidatePath("/colecciones");
+  revalidatePath("/lecturas-curso");
   revalidatePath("/panel");
   revalidatePath("/panel/colecciones");
   if (collectionId) {
@@ -58,6 +59,8 @@ function readCollection(formData: FormData) {
   return collectionSchema.safeParse({
     name: text(formData, "name"),
     description: text(formData, "description"),
+    course: text(formData, "course"),
+    academicYear: text(formData, "academicYear"),
   });
 }
 
@@ -96,6 +99,8 @@ export async function createCollectionAction(
     data: {
       name: parsed.data.name,
       description: parsed.data.description,
+      course: parsed.data.course ?? null,
+      academicYear: parsed.data.academicYear ?? null,
       slug: await uniqueSlug(parsed.data.name),
       createdById: user.id,
     },
@@ -149,6 +154,8 @@ export async function updateCollectionAction(
     data: {
       name: parsed.data.name,
       description: parsed.data.description,
+      course: parsed.data.course ?? null,
+      academicYear: parsed.data.academicYear ?? null,
       slug:
         parsed.data.name === existing.name
           ? existing.slug

@@ -15,7 +15,7 @@ export default async function CollectionsPage() {
   const t = await getT();
 
   const collections = await prisma.collection.findMany({
-    where: { ownerReaderId: null },
+    where: { ownerReaderId: null, academicYear: null },
     orderBy: [{ position: "asc" }, { createdAt: "asc" }],
     include: {
       _count: { select: { books: true } },

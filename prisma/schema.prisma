@@ -44,6 +44,11 @@ enum GroupInvitationStatus {
   DECLINED
 }
 
+enum ReadingStatus {
+  STARTED
+  FINISHED
+}
+
 /// Cuenta de la plataforma.
 model User {
   id                 String    @id @default(cuid())
@@ -150,6 +155,7 @@ model Book {
   loans               Loan[]
   reservations        Reservation[]
   collections         BookCollection[]
+  readingJournal      ReadingJournal[]
   /// Solicitudes de compra que se aprobaron creando este libro.
   purchaseSuggestions PurchaseSuggestion[] @relation("PurchaseSuggestionBook")
   reviews             Review[]
@@ -173,6 +179,9 @@ model Collection {
   slug          String   @unique
   name          String
   description   String?
+  /// Curso y año académico de las lecturas asignadas, si corresponde.
+  course        String?
+  academicYear  String?
   /// Orden de la lista entre las demás colecciones.
   position      Int      @default(0)
   /// Persona lectora propietaria de la lista (si es privada).
@@ -188,6 +197,7 @@ model Collection {
 
   @@index([position])
   @@index([ownerReaderId])
+  @@index([academicYear, course])
 }
 
 /// Pertenencia de un libro a una colección, con su posición manual.
@@ -269,6 +279,7 @@ model Reader {
   /// Avisos recibidos (correo y bandeja de «Mi biblioteca»).
   notifications       Notification[]
   reviews             Review[]
+  readingJournal      ReadingJournal[]
 
   /// Conversaciones y acciones propuestas por Aran (asistente de IA).
   assistantConversations AssistantConversation[]
@@ -299,6 +310,25 @@ model ReaderSession {
 
   @@index([readerId])
   @@index([expiresAt])
+}
+
+/// Diario personal y privado de lectura de cada lector/a.
+model ReadingJournal {
+  id         String        @id @default(cuid())
+  readerId   String
+  reader     Reader        @relation(fields: [readerId], references: [id], onDelete: Cascade)
+  bookId     String
+  book       Book          @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  status     ReadingStatus @default(STARTED)
+  progress   Int           @default(0)
+  notes      String?
+  startedAt  DateTime      @default(now())
+  finishedAt DateTime?
+  updatedAt  DateTime      @updatedAt
+
+  @@unique([readerId, bookId])
+  @@index([readerId, status])
+  @@index([bookId])
 }
 
 /// Grupo privado creado por una cuenta de personal o de lector/a.

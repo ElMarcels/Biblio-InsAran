@@ -278,6 +278,20 @@ export function AssistantOrb({
                     {t("assistant.menuNewsDescription")}
                   </span>
                 </Link>
+                {hasReader ? (
+                  <Link
+                    href="/lecturas-curso"
+                    onClick={() => setOpen(false)}
+                    className="border-2 border-line bg-paper p-3 transition-colors hover:bg-surface"
+                  >
+                    <span className="block font-display text-[16px] font-bold">
+                      {t("assistant.menuSchoolReadings")}
+                    </span>
+                    <span className="mt-1 block text-[12px] text-ink-faint">
+                      {t("assistant.menuSchoolReadingsDescription")}
+                    </span>
+                  </Link>
+                ) : null}
                 {hasStaff ? (
                   <Link
                     href="/panel/aran/ideas"

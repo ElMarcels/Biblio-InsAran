@@ -11,6 +11,7 @@ import {
   AddToListButton,
   RemoveFromListButton,
 } from "@/components/reader/ReaderListActions";
+import { StartReadingButton } from "@/components/reader/ReadingJournalForm";
 import { Reveal } from "@/components/Reveal";
 import { ReviewSection } from "@/components/ReviewSection";
 import { getCurrentUser } from "@/lib/auth";
@@ -87,7 +88,7 @@ export default async function BookPage({ params }: { params: Params }) {
       : [];
   const listsWithBook = readerLists.filter((list) => list.books.length > 0);
 
-  const [onLoan, reserved, reviews, myReview] = await Promise.all([
+  const [onLoan, reserved, reviews, myReview, readingJournal] = await Promise.all([
     onLoanCounts([book.id]),
     activeReservationCounts([book.id]),
     prisma.review.findMany({
@@ -100,6 +101,12 @@ export default async function BookPage({ params }: { params: Params }) {
       ? prisma.review.findUnique({
           where: { bookId_readerId: { bookId: book.id, readerId: reader.id } },
           include: { reader: { select: { fullName: true } } },
+        })
+      : Promise.resolve(null),
+    reader && !reader.pinMustChange
+      ? prisma.readingJournal.findUnique({
+          where: { readerId_bookId: { readerId: reader.id, bookId: book.id } },
+          select: { status: true, progress: true },
         })
       : Promise.resolve(null),
   ]);
@@ -267,6 +274,13 @@ export default async function BookPage({ params }: { params: Params }) {
             >
               {reader && !reader.pinMustChange ? (
                 <>
+                  {readingJournal ? (
+                    <Link href="/mi-biblioteca/diario" className="btn-outline btn-sm">
+                      {t("reader.openReadingJournal")}
+                    </Link>
+                  ) : (
+                    <StartReadingButton bookId={book.id} />
+                  )}
                   <AddToListButton
                     bookId={book.id}
                     lists={readerLists.map((list) => ({

@@ -312,7 +312,7 @@ export default async function BookPage({ params }: { params: Params }) {
             {book.description ? (
               <section className="mt-8 animate-fade-in-up" style={{ animationDelay: "300ms" }}>
                 <h2 className="micro mb-3">{t("book.resena")}</h2>
-                <p className="max-w-2xl whitespace-pre-line text-[16px] leading-relaxed text-ink-soft">
+                <p className="reading-content max-w-2xl whitespace-pre-line text-[16px] leading-relaxed text-ink-soft">
                   {book.description}
                 </p>
               </section>

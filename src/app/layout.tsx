@@ -16,6 +16,7 @@ import { createTranslator } from "@/lib/i18n/translate";
 import { getCurrentReader } from "@/lib/reader-auth";
 import { DARK_CLASS, GTA6_CLASS, THEME_INIT_SCRIPT } from "@/lib/theme";
 import { getThemePreference } from "@/lib/theme-server";
+import { READING_PREFERENCES_INIT_SCRIPT } from "@/lib/reading-preferences";
 
 type HeaderUser = {
   username: string;
@@ -100,6 +101,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         {/* Antes del primer pintado: resuelve el tema del sistema. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: READING_PREFERENCES_INIT_SCRIPT }} />
         <LocaleProvider locale={locale} messages={messages} fallback={fallback}>
           <a
             href="#contenido"

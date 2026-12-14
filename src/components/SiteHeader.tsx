@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { LocaleSwitcher } from "@/components/i18n/LocaleSwitcher";
+import { ReadingPreferences } from "@/components/ReadingPreferences";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { logoutAction } from "@/lib/actions/auth";
@@ -113,6 +114,7 @@ export function SiteHeader({
             </Link>
           )}
           <span className="ml-1.5 flex items-center gap-1 border-l-2 border-line pl-1.5">
+            <ReadingPreferences />
             <ThemeToggle initial={theme} />
             <LocaleSwitcher current={locale} />
           </span>
@@ -187,6 +189,7 @@ export function SiteHeader({
             )}
 
             <div className="mt-3 flex items-center justify-center gap-3 border-t-2 border-line pt-4">
+              <ReadingPreferences />
               <ThemeToggle initial={theme} />
               <LocaleSwitcher current={locale} />
             </div>

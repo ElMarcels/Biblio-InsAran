@@ -49,6 +49,19 @@ enum ReadingStatus {
   FINISHED
 }
 
+enum ConservationIssueType {
+  DAMAGE
+  REPAIR
+  LOST
+  REPLACEMENT
+}
+
+enum ConservationReportStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
 /// Cuenta de la plataforma.
 model User {
   id                 String    @id @default(cuid())
@@ -75,10 +88,11 @@ model User {
   createdBy    User?   @relation("UserCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   createdUsers User[]  @relation("UserCreatedBy")
 
-  sessions     Session[]
-  booksCreated Book[]     @relation("BookCreatedBy")
-  booksUpdated Book[]     @relation("BookUpdatedBy")
-  auditLogs    AuditLog[]
+  sessions            Session[]
+  booksCreated        Book[]               @relation("BookCreatedBy")
+  booksUpdated        Book[]               @relation("BookUpdatedBy")
+  auditLogs           AuditLog[]
+  conservationReports ConservationReport[] @relation("ConservationReportCreatedBy")
 
   loansCreated            Loan[]            @relation("LoanCreatedBy")
   reservationsCreated     Reservation[]     @relation("ReservationCreatedBy")
@@ -96,12 +110,12 @@ model User {
   assistantConversations AssistantConversation[]
   assistantActions       AssistantAction[]
 
-  groups                 GroupMember[]             @relation("GroupMemberUser")
-  groupInvitationsSent   GroupInvitation[]         @relation("GroupInvitationSenderUser")
-  groupInvitations       GroupInvitation[]         @relation("GroupInvitationTargetUser")
-  groupMessages          GroupMessage[]            @relation("GroupMessageSenderUser")
-  groupCallsStarted      GroupCall[]               @relation("GroupCallStarterUser")
-  groupCallParticipants  GroupCallParticipant[]    @relation("GroupCallParticipantUser")
+  groups                GroupMember[]          @relation("GroupMemberUser")
+  groupInvitationsSent  GroupInvitation[]      @relation("GroupInvitationSenderUser")
+  groupInvitations      GroupInvitation[]      @relation("GroupInvitationTargetUser")
+  groupMessages         GroupMessage[]         @relation("GroupMessageSenderUser")
+  groupCallsStarted     GroupCall[]            @relation("GroupCallStarterUser")
+  groupCallParticipants GroupCallParticipant[] @relation("GroupCallParticipantUser")
 
   @@index([role])
   @@index([active])
@@ -156,6 +170,7 @@ model Book {
   reservations        Reservation[]
   collections         BookCollection[]
   readingJournal      ReadingJournal[]
+  conservationReports ConservationReport[]
   /// Solicitudes de compra que se aprobaron creando este libro.
   purchaseSuggestions PurchaseSuggestion[] @relation("PurchaseSuggestionBook")
   reviews             Review[]
@@ -165,6 +180,25 @@ model Book {
   @@index([category])
   @@index([recordNumber])
   @@index([createdAt])
+}
+
+/// Incidencia de conservación asociada a un libro del catálogo.
+model ConservationReport {
+  id          String                   @id @default(cuid())
+  bookId      String
+  book        Book                     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  type        ConservationIssueType
+  status      ConservationReportStatus @default(OPEN)
+  description String
+  reportedAt  DateTime                 @default(now())
+  updatedAt   DateTime                 @updatedAt
+  resolvedAt  DateTime?
+
+  createdById String?
+  createdBy   User?   @relation("ConservationReportCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([status, reportedAt])
+  @@index([bookId, reportedAt])
 }
 
 /// Lista de libros ("Novedades", "Recomendados", "Club de lectura"…).
@@ -238,18 +272,18 @@ model DigitalResource {
 /// préstamos y reservas. Sí puede entrar en «Mi biblioteca» con su carné y un
 /// PIN (ver `reader-auth.ts`).
 model Reader {
-  id                String    @id @default(cuid())
-  cardNumber        String?   @unique
-  fullName          String
-  groupName         String?
-  email             String?
-  phone             String?
-  active            Boolean   @default(true)
+  id                     String    @id @default(cuid())
+  cardNumber             String?   @unique
+  fullName               String
+  groupName              String?
+  email                  String?
+  phone                  String?
+  active                 Boolean   @default(true)
   /// PIN de acceso a «Mi biblioteca», guardado con bcrypt. `null` significa
   /// que sigue vigente el PIN inicial compartido: la primera vez que entra,
   /// la persona debe elegir el suyo (`pinMustChange`).
-  pinHash           String?
-  pinMustChange     Boolean   @default(true)
+  pinHash                String?
+  pinMustChange          Boolean   @default(true)
   /// Verificación en dos pasos (TOTP) de «Mi biblioteca». Igual que en las
   /// cuentas de personal: secreto cifrado y códigos de recuperación hasheados.
   twoFactorEnabled       Boolean   @default(false)
@@ -259,15 +293,15 @@ model Reader {
   twoFactorPendingAt     DateTime?
   twoFactorEnabledAt     DateTime?
   /// Última vez que inició sesión en «Mi biblioteca».
-  lastReaderLoginAt DateTime?
+  lastReaderLoginAt      DateTime?
   /// Fecha hasta la que el lector/a tiene el préstamo suspendido por retrasos
   /// u otras incidencias. Si es nula o ya ha pasado, no hay sanción vigente.
-  suspendedUntil    DateTime?
+  suspendedUntil         DateTime?
   /// Motivo de la suspensión vigente.
-  suspensionReason  String?
-  notes             String?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
+  suspensionReason       String?
+  notes                  String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
 
   loans               Loan[]
   reservations        Reservation[]
@@ -285,12 +319,12 @@ model Reader {
   assistantConversations AssistantConversation[]
   assistantActions       AssistantAction[]
 
-  groups                 GroupMember[]             @relation("GroupMemberReader")
-  groupInvitationsSent   GroupInvitation[]         @relation("GroupInvitationSenderReader")
-  groupInvitations       GroupInvitation[]         @relation("GroupInvitationTargetReader")
-  groupMessages          GroupMessage[]            @relation("GroupMessageSenderReader")
-  groupCallsStarted      GroupCall[]               @relation("GroupCallStarterReader")
-  groupCallParticipants  GroupCallParticipant[]    @relation("GroupCallParticipantReader")
+  groups                GroupMember[]          @relation("GroupMemberReader")
+  groupInvitationsSent  GroupInvitation[]      @relation("GroupInvitationSenderReader")
+  groupInvitations      GroupInvitation[]      @relation("GroupInvitationTargetReader")
+  groupMessages         GroupMessage[]         @relation("GroupMessageSenderReader")
+  groupCallsStarted     GroupCall[]            @relation("GroupCallStarterReader")
+  groupCallParticipants GroupCallParticipant[] @relation("GroupCallParticipantReader")
 
   @@index([fullName])
   @@index([active])
@@ -339,25 +373,25 @@ model Group {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  members      GroupMember[]
-  invitations  GroupInvitation[]
-  messages     GroupMessage[]
-  calls        GroupCall[]
+  members     GroupMember[]
+  invitations GroupInvitation[]
+  messages    GroupMessage[]
+  calls       GroupCall[]
 
   @@index([createdAt])
 }
 
 /// Membresía; exactamente uno de `userId` y `readerId` se rellena en la capa de servicio.
 model GroupMember {
-  id        String          @id @default(cuid())
-  groupId   String
-  group     Group           @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  userId    String?
-  user      User?           @relation("GroupMemberUser", fields: [userId], references: [id], onDelete: Cascade)
-  readerId  String?
-  reader    Reader?         @relation("GroupMemberReader", fields: [readerId], references: [id], onDelete: Cascade)
-  role      GroupMemberRole @default(MEMBER)
-  joinedAt  DateTime        @default(now())
+  id       String          @id @default(cuid())
+  groupId  String
+  group    Group           @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId   String?
+  user     User?           @relation("GroupMemberUser", fields: [userId], references: [id], onDelete: Cascade)
+  readerId String?
+  reader   Reader?         @relation("GroupMemberReader", fields: [readerId], references: [id], onDelete: Cascade)
+  role     GroupMemberRole @default(MEMBER)
+  joinedAt DateTime        @default(now())
 
   @@unique([groupId, userId])
   @@unique([groupId, readerId])
@@ -367,21 +401,21 @@ model GroupMember {
 
 /// Invitación privada a una cuenta concreta; no crea membresía hasta aceptarla.
 model GroupInvitation {
-  id                   String                @id @default(cuid())
-  groupId              String
-  group                Group                 @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  invitedByUserId      String?
-  invitedByUser        User?                 @relation("GroupInvitationSenderUser", fields: [invitedByUserId], references: [id], onDelete: SetNull)
-  invitedByReaderId    String?
-  invitedByReader      Reader?               @relation("GroupInvitationSenderReader", fields: [invitedByReaderId], references: [id], onDelete: SetNull)
-  invitedByName        String
-  invitedUserId        String?
-  invitedUser          User?                 @relation("GroupInvitationTargetUser", fields: [invitedUserId], references: [id], onDelete: Cascade)
-  invitedReaderId      String?
-  invitedReader        Reader?               @relation("GroupInvitationTargetReader", fields: [invitedReaderId], references: [id], onDelete: Cascade)
-  status               GroupInvitationStatus @default(PENDING)
-  createdAt            DateTime              @default(now())
-  respondedAt          DateTime?
+  id                String                @id @default(cuid())
+  groupId           String
+  group             Group                 @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  invitedByUserId   String?
+  invitedByUser     User?                 @relation("GroupInvitationSenderUser", fields: [invitedByUserId], references: [id], onDelete: SetNull)
+  invitedByReaderId String?
+  invitedByReader   Reader?               @relation("GroupInvitationSenderReader", fields: [invitedByReaderId], references: [id], onDelete: SetNull)
+  invitedByName     String
+  invitedUserId     String?
+  invitedUser       User?                 @relation("GroupInvitationTargetUser", fields: [invitedUserId], references: [id], onDelete: Cascade)
+  invitedReaderId   String?
+  invitedReader     Reader?               @relation("GroupInvitationTargetReader", fields: [invitedReaderId], references: [id], onDelete: Cascade)
+  status            GroupInvitationStatus @default(PENDING)
+  createdAt         DateTime              @default(now())
+  respondedAt       DateTime?
 
   @@index([invitedUserId, status])
   @@index([invitedReaderId, status])
@@ -406,17 +440,17 @@ model GroupMessage {
 
 /// Sala de voz o videollamada WebRTC abierta por una persona del grupo.
 model GroupCall {
-  id              String   @id @default(cuid())
-  groupId         String
-  group           Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  startedByUserId String?
-  startedByUser   User?    @relation("GroupCallStarterUser", fields: [startedByUserId], references: [id], onDelete: SetNull)
+  id                String    @id @default(cuid())
+  groupId           String
+  group             Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  startedByUserId   String?
+  startedByUser     User?     @relation("GroupCallStarterUser", fields: [startedByUserId], references: [id], onDelete: SetNull)
   startedByReaderId String?
-  startedByReader Reader?  @relation("GroupCallStarterReader", fields: [startedByReaderId], references: [id], onDelete: SetNull)
-  startedByName   String
-  videoEnabled    Boolean  @default(false)
-  createdAt       DateTime @default(now())
-  endedAt         DateTime?
+  startedByReader   Reader?   @relation("GroupCallStarterReader", fields: [startedByReaderId], references: [id], onDelete: SetNull)
+  startedByName     String
+  videoEnabled      Boolean   @default(false)
+  createdAt         DateTime  @default(now())
+  endedAt           DateTime?
 
   participants GroupCallParticipant[]
   signals      GroupCallSignal[]
@@ -427,19 +461,19 @@ model GroupCall {
 
 /// Sesión de un dispositivo en una llamada; se renueva mediante heartbeat.
 model GroupCallParticipant {
-  id             String   @id @default(cuid())
-  callId         String
-  call           GroupCall @relation(fields: [callId], references: [id], onDelete: Cascade)
-  connectionId   String
-  userId         String?
-  user           User?    @relation("GroupCallParticipantUser", fields: [userId], references: [id], onDelete: Cascade)
-  readerId       String?
-  reader         Reader?  @relation("GroupCallParticipantReader", fields: [readerId], references: [id], onDelete: Cascade)
-  displayName    String
-  joinedAt       DateTime @default(now())
-  lastSeenAt     DateTime @default(now())
-  leftAt         DateTime?
-  raisedHandAt   DateTime?
+  id           String    @id @default(cuid())
+  callId       String
+  call         GroupCall @relation(fields: [callId], references: [id], onDelete: Cascade)
+  connectionId String
+  userId       String?
+  user         User?     @relation("GroupCallParticipantUser", fields: [userId], references: [id], onDelete: Cascade)
+  readerId     String?
+  reader       Reader?   @relation("GroupCallParticipantReader", fields: [readerId], references: [id], onDelete: Cascade)
+  displayName  String
+  joinedAt     DateTime  @default(now())
+  lastSeenAt   DateTime  @default(now())
+  leftAt       DateTime?
+  raisedHandAt DateTime?
 
   @@unique([callId, connectionId])
   @@index([callId, lastSeenAt])
@@ -447,14 +481,14 @@ model GroupCallParticipant {
 
 /// WebRTC SDP/ICE signal, delivered only to the addressed participant.
 model GroupCallSignal {
-  id                 String   @id @default(cuid())
-  callId             String
-  call               GroupCall @relation(fields: [callId], references: [id], onDelete: Cascade)
-  fromConnectionId   String
-  toConnectionId     String
-  type               String
-  payload            String
-  createdAt          DateTime @default(now())
+  id               String    @id @default(cuid())
+  callId           String
+  call             GroupCall @relation(fields: [callId], references: [id], onDelete: Cascade)
+  fromConnectionId String
+  toConnectionId   String
+  type             String
+  payload          String
+  createdAt        DateTime  @default(now())
 
   @@index([callId, toConnectionId, createdAt])
 }
@@ -601,7 +635,7 @@ model AranIdea {
   updatedAt   DateTime       @updatedAt
 
   createdById String?
-  createdBy   User?          @relation("AranIdeaCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdBy   User?   @relation("AranIdeaCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([status, createdAt])
   @@index([createdById])

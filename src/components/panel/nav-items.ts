@@ -20,6 +20,7 @@ export const PANEL_NAV: PanelNavItem[] = [
   { href: "/panel/solicitudes", label: "panel.solicitudes" },
   { href: "/panel/resenas", label: "panel.reviews.resenas" },
   { href: "/panel/estadisticas", label: "panel.estadisticas" },
+  { href: "/panel/conservacion", label: "panel.conservation.title" },
   { href: "/panel/resenas", label: "panel.reviews.resenas" },
   { href: "/panel/aran", label: "panel.aran.menu" },
   { href: "/grupos", label: "groups.title" },

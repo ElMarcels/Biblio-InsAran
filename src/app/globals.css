@@ -1333,3 +1333,58 @@
     transform: none;
   }
 }
+
+/* ---- Preferencias personales de lectura ---------------------------------- */
+
+html[data-reading-size="large"] {
+  font-size: 112.5%;
+}
+
+html[data-reading-size="larger"] {
+  font-size: 125%;
+}
+
+html[data-reading-spacing="wide"] body,
+html[data-reading-spacing="wide"] :is(p, li, dd, dt, td, th) {
+  line-height: 1.8;
+}
+
+html[data-reading-mode="simple"] {
+  --font-display: var(--font-sans);
+}
+
+html[data-reading-mode="simple"] body {
+  letter-spacing: 0.01em;
+}
+
+html[data-reading-mode="simple"] .reading-content {
+  max-width: 70ch;
+  font-family: var(--font-sans);
+  line-height: 1.8;
+}
+
+html[data-reading-contrast="true"] {
+  color-scheme: dark;
+  --color-paper: #000000;
+  --color-surface: #000000;
+  --color-ink: #ffffff;
+  --color-ink-soft: #ffffff;
+  --color-ink-faint: #eeeeee;
+  --color-line: #ffffff;
+  --color-hairline: #ffffff;
+  --color-accent: #ffff00;
+  --color-accent-ink: #000000;
+  --color-accent-soft: #333300;
+  --color-ok: #7dffae;
+  --color-ok-soft: #002b12;
+  --color-warn: #ffe66d;
+  --color-warn-soft: #332900;
+  --color-danger: #ff8e86;
+  --color-danger-soft: #3a0000;
+}
+
+html[data-reading-contrast="true"] a {
+  text-decoration: underline;
+  text-decoration-thickness: 0.1em;
+  text-underline-offset: 0.15em;
+}

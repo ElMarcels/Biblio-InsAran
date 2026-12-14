@@ -84,6 +84,8 @@ export const AUDIT_LABELS: Record<string, TranslationKey> = {
   NOTIFICATION_RESEND: "audit.notificationResend",
   NOTIFICATION_RETRY_FAILED: "audit.notificationRetry",
   REVIEW_DELETE: "audit.reviewDelete",
+  CONSERVATION_REPORT_CREATE: "audit.conservationReportCreate",
+  CONSERVATION_REPORT_STATUS_UPDATE: "audit.conservationReportStatus",
   TWO_FACTOR_ENABLE: "audit.twoFactorEnable",
   TWO_FACTOR_DISABLE: "audit.twoFactorDisable",
   TWO_FACTOR_RECOVERY_CODES: "audit.twoFactorRecoveryCodes",

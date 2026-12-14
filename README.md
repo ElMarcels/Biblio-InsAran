@@ -7,18 +7,21 @@ pública; la gestión del fondo está restringida a las cuentas de la plataforma
 - **Visitante** (sin cuenta): consulta el catálogo, busca y filtra por
   categoría, idioma o año, ve la ficha de cada libro y puede **pedir un título**
   que todavía no está en el catálogo. También consulta los **recursos digitales**
-  (audiolibros, PDF y enlaces) desde `/recursos-digitales`.
+  (audiolibros, PDF y enlaces) desde `/recursos-digitales`, y recomendaciones
+  explicables basadas en valoraciones públicas.
 - **Lector/a** (sin cuenta de personal): entra en «Mi biblioteca» con su número
   de carné y un PIN, consulta sus préstamos y reservas, prorroga y reserva
   libros, mantiene sus **listas de lectura**, valora y reseña los libros,
   recibe **avisos** (préstamo, reserva, retraso, sanción) y puede pedir
-  títulos. El primer acceso obliga a elegir PIN propio. También puede crear o
+  títulos y obtiene recomendaciones explicadas a partir de sus lecturas previas.
+  El primer acceso obliga a elegir PIN propio. También puede crear o
   aceptar invitaciones a **grupos privados** con lectores y personal, escribir
   mensajes y participar en llamadas de voz o videollamadas, levantar la mano y
   colaborar en una pizarra compartida.
 - **Editor** (cuenta creada por la dirección): añade, edita y borra libros, y
-  gestiona préstamos, reservas, lectores, listas curadas y **solicitudes de
-  compra** (al aprobar una, el título entra en el catálogo), además de añadir,
+  gestiona préstamos, reservas, lectores, listas curadas, incidencias de
+  conservación del fondo y **solicitudes de compra** (al aprobar una, el título
+  entra en el catálogo), además de añadir,
   editar y borrar recursos digitales desde el panel. Cuenta con un
   **calendario de vencimientos** para ver de un vistazo qué devoluciones tocan
   cada día del mes. También puede crear grupos privados, invitar cuentas y usar
@@ -248,6 +251,7 @@ prisma/
   schema.prisma          Modelo de datos (User, Session, Book, Reader,
                          ReaderSession, Loan, Reservation, Collection,
                          Changelog, ChangelogView, AuditLog, PurchaseSuggestion,
+                         ConservationReport,
                          Notification, Review, AssistantConversation,
                          AssistantMessage, AssistantAction)
   seed.ts                Datos iniciales
@@ -255,6 +259,7 @@ src/
   app/
     page.tsx             Portada
     catalogo/            Catálogo público (búsqueda, filtros, paginación)
+    recomendaciones/     Recomendaciones explicables según lecturas o reseñas
     solicitar/           Pedir un título que no está en el catálogo
     libro/[id]/          Ficha de un libro (con reserva y listas para lectoras y lectores)
     login/               Acceso del personal
@@ -263,7 +268,7 @@ src/
                          cambio de PIN)
     panel/               Área privada (resumen, tareas, libros, colecciones,
                          lectores, préstamos, calendario de vencimientos,
-                         reservas, solicitudes, estadísticas, usuarios,
+                         reservas, conservación, solicitudes, estadísticas, usuarios,
                          actividad, changelog, correo y bandeja de salida, cuenta)
     api/cron/            Recordatorios automáticos de retraso (protegidos por CRON_SECRET)
     api/asistente/       Chat e historial del asistente público y de lectores
@@ -271,6 +276,7 @@ src/
     asistente/           Página completa del asistente
   components/
     assistant/           Orbe flotante, chat, tarjetas de libros y de acciones
+    ReadingPreferences   Controles globales de accesibilidad y lectura
   lib/
     ai/                  Asistente Aran: Groq, herramientas, permisos,
                          historial y acciones con confirmación

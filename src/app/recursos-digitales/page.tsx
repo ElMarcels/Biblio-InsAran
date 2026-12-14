@@ -57,7 +57,7 @@ export default async function DigitalResourcesPage() {
                     <p className="mt-1 text-[13px] text-ink-faint">{resource.author}</p>
                   ) : null}
                   {resource.description ? (
-                    <p className="mt-4 flex-1 text-[14px] leading-relaxed text-ink-soft">
+                    <p className="reading-content mt-4 flex-1 text-[14px] leading-relaxed text-ink-soft">
                       {resource.description}
                     </p>
                   ) : (

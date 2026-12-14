@@ -120,6 +120,9 @@ export default async function CatalogPage({
               : t("catalog.enLaColeccion")}
           </p>
         </div>
+        <Link href="/recomendaciones" className="btn-outline btn-sm mt-4 inline-flex">
+          {t("recommendations.open")}
+        </Link>
       </header>
 
       <form

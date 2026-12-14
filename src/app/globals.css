@@ -1363,6 +1363,11 @@ html[data-reading-mode="simple"] .reading-content {
   line-height: 1.8;
 }
 
+html[data-dyslexia-font="true"] {
+  --font-display-family: var(--font-dyslexia-family);
+  --font-body-family: var(--font-dyslexia-family);
+}
+
 html[data-reading-contrast="true"] {
   color-scheme: dark;
   --color-paper: #000000;

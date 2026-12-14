@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Inter, JetBrains_Mono, Lexend, Space_Grotesk } from "next/font/google";
 
 import { AssistantOrb } from "@/components/assistant/AssistantOrb";
 import { ChangelogGate } from "@/components/ChangelogGate";
@@ -44,6 +44,14 @@ const mono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   display: "swap",
+});
+
+const dyslexia = Lexend({
+  variable: "--font-dyslexia-family",
+  subsets: ["latin"],
+  weight: "variable",
+  display: "swap",
+  preload: false,
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -93,7 +101,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={LOCALE_TAGS[locale]}
-      className={`${display.variable} ${body.variable} ${mono.variable} h-full ${
+      className={`${display.variable} ${body.variable} ${mono.variable} ${dyslexia.variable} h-full ${
         theme === "dark" ? DARK_CLASS : ""
       } ${theme === "gta6" ? GTA6_CLASS : ""}`}
       suppressHydrationWarning

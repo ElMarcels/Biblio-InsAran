@@ -122,6 +122,15 @@ export function ReadingPreferences() {
               <span>{t("accessibility.simpleReading")}</span>
               <span aria-hidden="true">{preferences.simplified ? "✓" : "○"}</span>
             </button>
+            <button
+              type="button"
+              className="flex items-center justify-between gap-3 text-left text-[13px]"
+              aria-pressed={preferences.dyslexiaFont}
+              onClick={() => update({ dyslexiaFont: !preferences.dyslexiaFont })}
+            >
+              <span>{t("accessibility.dyslexiaFont")}</span>
+              <span aria-hidden="true">{preferences.dyslexiaFont ? "✓" : "○"}</span>
+            </button>
           </div>
 
           <button

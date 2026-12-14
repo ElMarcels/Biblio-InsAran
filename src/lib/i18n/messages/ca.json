@@ -1560,6 +1560,7 @@
   "audit.twoFactorDisable": "Verificació en dos passos desactivada",
   "audit.twoFactorRecoveryCodes": "Codis de recuperació regenerats",
   "audit.twoFactorRecoveryUsed": "Codi de recuperació usat",
+  "accessibility.dyslexiaFont": "Tipografia per a la dislèxia",
   "accessibility.highContrast": "Contrast alt",
   "accessibility.largerText": "Augmenta la mida del text",
   "accessibility.openSettings": "Ajustos de lectura i accessibilitat",

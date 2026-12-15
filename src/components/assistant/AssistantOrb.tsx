@@ -95,6 +95,7 @@ export function AssistantOrb({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [panelView, setPanelView] = useState<"menu" | "chat">("menu");
+  const [chatInitialPrompt, setChatInitialPrompt] = useState<string>();
 
   const hidden =
     pathname === "/login" ||
@@ -236,6 +237,7 @@ export function AssistantOrb({
                 variant="panel"
                 onClose={() => setOpen(false)}
                 contextSuggestions={contextualSuggestions(pathname, scope)}
+                initialPrompt={chatInitialPrompt}
                 pagePath={pathname}
               />
             </div>
@@ -254,8 +256,12 @@ export function AssistantOrb({
                 <button
                   type="button"
                   onClick={() => {
-                    if (assistantEnabled) setPanelView("chat");
-                    else router.push("/asistente");
+                    if (assistantEnabled) {
+                      setChatInitialPrompt(undefined);
+                      setPanelView("chat");
+                    } else {
+                      router.push("/asistente");
+                    }
                   }}
                   className="border-2 border-line bg-paper p-3 text-left transition-colors hover:bg-surface"
                 >
@@ -278,6 +284,23 @@ export function AssistantOrb({
                     {t("assistant.menuNewsDescription")}
                   </span>
                 </Link>
+                {scope === "READER" && assistantEnabled ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setChatInitialPrompt(t("assistant.reviewWorkshopStart"));
+                      setPanelView("chat");
+                    }}
+                    className="border-2 border-line bg-paper p-3 text-left transition-colors hover:bg-surface"
+                  >
+                    <span className="block font-display text-[16px] font-bold">
+                      {t("assistant.menuReviewWorkshop")}
+                    </span>
+                    <span className="mt-1 block text-[12px] text-ink-faint">
+                      {t("assistant.menuReviewWorkshopDescription")}
+                    </span>
+                  </button>
+                ) : null}
                 {hasReader ? (
                   <Link
                     href="/lecturas-curso"

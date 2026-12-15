@@ -212,6 +212,7 @@ export function AssistantChat({
   variant = "panel",
   onClose,
   contextSuggestions,
+  initialPrompt,
   pagePath,
 }: {
   scope: AssistantScope;
@@ -219,6 +220,8 @@ export function AssistantChat({
   onClose?: () => void;
   /** Sugerencias contextuales según la página actual. */
   contextSuggestions?: string[];
+  /** Mensaje inicial para iniciar un flujo guiado desde el menú del orbe. */
+  initialPrompt?: string;
   /** Ruta actual para que Aran sepa en qué pantalla está el usuario. */
   pagePath?: string;
 }) {
@@ -244,6 +247,7 @@ export function AssistantChat({
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const initialPromptSent = useRef(false);
 
   const suggestions = useMemo(() => {
     if (contextSuggestions && contextSuggestions.length > 0) {
@@ -505,6 +509,12 @@ export function AssistantChat({
     },
     [base, busy, conversationId, handleEvent, locale, scope, t, pagePath],
   );
+
+  useEffect(() => {
+    if (!initialPrompt || initialPromptSent.current) return;
+    initialPromptSent.current = true;
+    void send(initialPrompt);
+  }, [initialPrompt, send]);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();

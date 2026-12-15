@@ -6,6 +6,8 @@ import { z } from "zod";
 import { actionDefinitionsFor, proposeAction } from "../actions";
 import type { AssistantActor, AssistantTool } from "../types";
 import { catalogTools } from "./catalog";
+import { groupTools } from "./group";
+import { libraryGuideTools } from "./guide";
 import { readerTools } from "./reader";
 import { staffTools } from "./staff";
 
@@ -23,14 +25,19 @@ export function toolDeclarations(tools: AssistantTool[]): ChatCompletionTool[] {
 export function toolsForActor(
   actor: AssistantActor,
   conversationId: string | null,
+  pagePath?: string,
 ): AssistantTool[] {
-  const tools: AssistantTool[] = [...catalogTools];
+  const tools: AssistantTool[] = [...catalogTools, ...libraryGuideTools];
 
   if (actor.scope === "READER") {
     tools.push(...readerTools(actor.readerId));
+    const groupId = pagePath?.match(/^\/mi-biblioteca\/grupos\/([^/]+)(?:\/|$)/)?.[1];
+    tools.push(...groupTools(actor, groupId));
   }
   if (actor.scope === "STAFF") {
     tools.push(...staffTools(actor.role));
+    const groupId = pagePath?.match(/^\/grupos\/([^/]+)(?:\/|$)/)?.[1];
+    tools.push(...groupTools(actor, groupId));
   }
 
   if (actor.scope !== "PUBLIC") {

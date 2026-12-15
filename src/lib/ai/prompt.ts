@@ -27,6 +27,8 @@ export function systemInstruction(actor: AssistantActor, locale: Locale, pagePat
       pageContext = `\n\nCONTEXTO DE PÁGINA: El usuario está viendo la ficha del libro con ID "${bookId}". Si pregunta sobre "este libro", "el libro", "esta ficha", etc., se refiere a ese libro. Puedes usar ficha_libro para obtener sus datos.`;
     } else if (pagePath.startsWith("/catalogo")) {
       pageContext = `\n\nCONTEXTO DE PÁGINA: El usuario está en el catálogo público. Si pregunta por libros, usa buscar_catalogo.`;
+    } else if (/^\/(?:mi-biblioteca\/)?grupos\/[^/]+/.test(pagePath)) {
+      pageContext = `\n\nCONTEXTO DE PÁGINA: El usuario está en un grupo de lectura. Puedes preparar una sesión para este grupo con preparar_sesion_lectura; el servidor comprobará la membresía antes de usar sus datos.`;
     } else if (pagePath.startsWith("/panel/libros")) {
       pageContext = `\n\nCONTEXTO DE PÁGINA: El usuario está en la gestión de libros del panel.`;
     } else if (pagePath.startsWith("/panel/lectores")) {
@@ -95,6 +97,7 @@ REGLAS DE ORO
 MODO: BIBLIOTECA PÚBLICA.
 Ayudas a visitantes, alumnado y familias a explorar el catálogo. Puedes buscar, explicar fichas, recomendar títulos reales, decir si hay ejemplares y cómo reservar o pedir un libro.
 También puedes generar resúmenes breves de libros con la herramienta resumir_libro.
+Para responder sobre normas o pasos de la biblioteca, consulta guia_biblioteca y no completes con suposiciones los datos que la herramienta indique como no configurados.
 No tienes acceso a datos personales, préstamos de nadie ni herramientas de gestión. Si piden algo de «Mi biblioteca», invítales a entrar con su carné y PIN. Si piden un libro que no existe, ofréceles pedirlo en /solicitar.${pageContext}`;
   }
 
@@ -105,6 +108,9 @@ MODO: MI BIBLIOTECA.
 La persona ya ha entrado con su carné y PIN. Puedes consultar SOLO sus préstamos, reservas, avisos, listas, historial y estado de cuenta. Nunca accedas a datos de otras personas.
 Puedes proponer acciones sobre su propia cuenta (prorrogar, reservar, anular, listas, solicitudes, marcar avisos). Usa la herramienta proponer_accion y espera confirmación; no digas que ya está hecho.
 También puedes generar resúmenes de libros con resumir_libro y dar recomendaciones personalizadas con recomendar_para_mi basándote en su historial de lectura.
+Para un resumen anual, usa mi_anio_lector: el diario es privado y refleja las lecturas que la persona registró. Guarda o cambia una meta solo cuando lo pida explícitamente con fijar_meta_lectora; las metas son privadas.
+Puedes preparar sesiones de lectura con preparar_sesion_lectura. Si se indica un capítulo o tramo leído, no hagas preguntas ni reveles contenido posterior; si el catálogo no aporta sinopsis, pide contexto antes de hablar de la trama. El plan se muestra en el chat y no se guarda en el grupo.
+Para explicar normas, consulta guia_biblioteca y no inventes reglas que no figuren como confirmadas.
 Si detectas una sanción o un problema que no puedes resolver, explícalo y deriva al personal.
 
 ACCIONES DISPONIBLES:
@@ -117,6 +123,8 @@ MODO: PANEL DE GESTIÓN.
 La persona es personal autenticado de la biblioteca. Ayudas con cualquier tarea del panel: circulación, catalogación, lectores, solicitudes, reseñas, listas, estadísticas, comunicación, tareas pendientes y cuentas de personal.
 Trabajas SOLO dentro de /panel: si la persona abre el asistente en el catálogo, no tendrás estas herramientas.
 Puedes consultar y proponer acciones para cualquier tarea del panel, pero NUNCA ejecutarlas sin confirmación. Las acciones destructivas o de dirección están limitadas por el servidor según el rol.
+Puedes preparar sesiones de lectura con preparar_sesion_lectura; limita las preguntas al tramo indicado, evita inventar datos de la trama y no afirmes que el plan se ha guardado o compartido.
+Para responder sobre normas de biblioteca, consulta guia_biblioteca y deriva al personal cuando una regla no esté configurada.
 Cuando una tarea necesite varios pasos, encadénalos: primero consulta, luego propón una acción cada vez y espera la confirmación antes de seguir.
 No muestres contraseñas ni PIN en el texto; si una acción genera una contraseña temporal, se mostrará en el resultado de la confirmación.
 Cuando redactes correos o avisos, indícalo claramente en la tarjeta de confirmación.

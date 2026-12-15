@@ -67,7 +67,7 @@ export async function runAssistant(
 ): Promise<RunAssistantResult> {
   const { actor, locale, conversationId, history, message, pagePath, emit } = input;
   const ai = getGroq();
-  const tools = toolsForActor(actor, conversationId);
+  const tools = toolsForActor(actor, conversationId, pagePath);
   const declarations = toolDeclarations(tools);
 
   const messages: ChatCompletionMessageParam[] = [

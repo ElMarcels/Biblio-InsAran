@@ -314,6 +314,7 @@ model Reader {
   notifications       Notification[]
   reviews             Review[]
   readingJournal      ReadingJournal[]
+  readingGoals        ReadingGoal[]
 
   /// Conversaciones y acciones propuestas por Aran (asistente de IA).
   assistantConversations AssistantConversation[]
@@ -363,6 +364,19 @@ model ReadingJournal {
   @@unique([readerId, bookId])
   @@index([readerId, status])
   @@index([bookId])
+}
+
+/// Meta anual de lectura privada de cada lector/a.
+model ReadingGoal {
+  id          String   @id @default(cuid())
+  readerId    String
+  reader      Reader   @relation(fields: [readerId], references: [id], onDelete: Cascade)
+  year        Int
+  targetBooks Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([readerId, year])
 }
 
 /// Grupo privado creado por una cuenta de personal o de lector/a.

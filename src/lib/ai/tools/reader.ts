@@ -13,6 +13,9 @@ function daysBetween(from: Date, to: Date): number {
 
 /** Herramientas personales. Todas reciben el lector del servidor, nunca del modelo. */
 export function readerTools(readerId: string): AssistantTool[] {
+  const currentYear = new Date().getFullYear();
+  const yearSchema = z.number().int().min(2000).max(currentYear + 5).optional();
+
   return [
     {
       name: "mis_prestamos",
@@ -324,6 +327,115 @@ export function readerTools(readerId: string): AssistantTool[] {
                 : `Basándome en tus ${loans.length} préstamos anteriores, tus categorías favoritas son: ${topCategories.join(", ")}.`,
           },
           books: bookCards,
+        };
+      },
+    },
+    {
+      name: "mi_anio_lector",
+      description:
+        "Resume el año lector de esta persona usando únicamente su diario privado: libros terminados, categorías, lecturas actuales y meta anual. Úsala cuando pregunte por su progreso o su año lector.",
+      parameters: z.object({ year: yearSchema }),
+      async execute(args) {
+        const year = typeof args.year === "number" ? args.year : currentYear;
+        const start = new Date(Date.UTC(year, 0, 1));
+        const end = new Date(Date.UTC(year + 1, 0, 1));
+        const [finished, inProgress, goal] = await Promise.all([
+          prisma.readingJournal.findMany({
+            where: {
+              readerId,
+              status: "FINISHED",
+              finishedAt: { gte: start, lt: end },
+            },
+            select: {
+              finishedAt: true,
+              book: { select: { title: true, author: true, category: true } },
+            },
+            orderBy: { finishedAt: "asc" },
+          }),
+          prisma.readingJournal.findMany({
+            where: { readerId, status: "STARTED" },
+            select: { progress: true },
+          }),
+          prisma.readingGoal.findUnique({
+            where: { readerId_year: { readerId, year } },
+            select: { targetBooks: true },
+          }),
+        ]);
+
+        const monthlyFinishes = Array.from({ length: 12 }, () => 0);
+        const categoryCounts = new Map<string, number>();
+        for (const entry of finished) {
+          if (entry.finishedAt) {
+            const month = entry.finishedAt.getUTCMonth();
+            monthlyFinishes[month] = (monthlyFinishes[month] ?? 0) + 1;
+          }
+          categoryCounts.set(
+            entry.book.category,
+            (categoryCounts.get(entry.book.category) ?? 0) + 1,
+          );
+        }
+
+        const progressPercent = goal
+          ? Math.round((finished.length / goal.targetBooks) * 100)
+          : null;
+
+        return {
+          result: {
+            year,
+            finishedCount: finished.length,
+            monthlyFinishes,
+            categories: Array.from(categoryCounts.entries())
+              .sort((a, b) => b[1] - a[1])
+              .map(([category, count]) => ({ category, count })),
+            recentFinishedBooks: finished.slice(-20).reverse().map((entry) => ({
+              title: entry.book.title,
+              author: entry.book.author,
+              category: entry.book.category,
+              finishedAt: isoDate(entry.finishedAt),
+            })),
+            currentlyReading: {
+              count: inProgress.length,
+              averageProgress: inProgress.length
+                ? Math.round(
+                    inProgress.reduce((sum, entry) => sum + entry.progress, 0) /
+                      inProgress.length,
+                  )
+                : 0,
+            },
+            goal: goal
+              ? {
+                  targetBooks: goal.targetBooks,
+                  progressPercent,
+                  remainingBooks: Math.max(0, goal.targetBooks - finished.length),
+                }
+              : null,
+          },
+        };
+      },
+    },
+    {
+      name: "fijar_meta_lectora",
+      description:
+        "Guarda o actualiza la meta privada de libros que esta persona quiere terminar en un año. Úsala solo si pide explícitamente fijar o cambiar su meta.",
+      parameters: z.object({
+        targetBooks: z.number().int().min(1).max(300),
+        year: yearSchema,
+      }),
+      async execute(args) {
+        const year = typeof args.year === "number" ? args.year : currentYear;
+        const targetBooks = Number(args.targetBooks);
+        const goal = await prisma.readingGoal.upsert({
+          where: { readerId_year: { readerId, year } },
+          create: { readerId, year, targetBooks },
+          update: { targetBooks },
+          select: { year: true, targetBooks: true },
+        });
+        return {
+          result: {
+            ...goal,
+            private: true,
+            note: "Meta guardada en la cuenta de esta persona; no es pública.",
+          },
         };
       },
     },

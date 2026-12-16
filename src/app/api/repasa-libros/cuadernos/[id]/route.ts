@@ -19,6 +19,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
       book: { select: { id: true, title: true, author: true, category: true, year: true, description: true, coverUrl: true } },
       messages: { orderBy: { createdAt: "desc" }, take: 80 },
       artifacts: { orderBy: { createdAt: "desc" }, take: 40 },
+      sources: { orderBy: { createdAt: "asc" } },
     },
   });
   if (!notebook) return NextResponse.json({ error: "No se encuentra ese cuaderno." }, { status: 404 });

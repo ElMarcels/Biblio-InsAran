@@ -34,6 +34,15 @@ type StudyArtifact = {
   createdAt: string;
 };
 
+type StudySource = {
+  id: string;
+  title: string;
+  content: string;
+  enabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
 type NotebookSummary = {
   id: string;
   title: string;
@@ -49,6 +58,7 @@ type StudyNotebook = StudySettings & {
   book: CatalogBook | null;
   messages: NotebookMessage[];
   artifacts: StudyArtifact[];
+  sources: StudySource[];
 };
 
 type ApiError = { error?: string };
@@ -71,12 +81,15 @@ export function RepasaLibrosClient({ assistantEnabled }: { assistantEnabled: boo
   const [selectedBook, setSelectedBook] = useState<CatalogBook | null>(null);
   const [memoryDraft, setMemoryDraft] = useState("");
   const [titleDraft, setTitleDraft] = useState("");
+  const [sourceTitleDraft, setSourceTitleDraft] = useState("");
+  const [sourceContentDraft, setSourceContentDraft] = useState("");
   const [chatPrompt, setChatPrompt] = useState("");
   const [loadingList, setLoadingList] = useState(true);
   const [loadingNotebook, setLoadingNotebook] = useState(false);
   const [searchingBooks, setSearchingBooks] = useState(false);
   const [working, setWorking] = useState(false);
   const [savingMemory, setSavingMemory] = useState(false);
+  const [savingSource, setSavingSource] = useState(false);
   const [error, setError] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -168,6 +181,8 @@ export function RepasaLibrosClient({ assistantEnabled }: { assistantEnabled: boo
       setNotebooks((current) => [data.notebook!, ...current]);
       setSelectedBook(null);
       setBookQuery("");
+      setSourceTitleDraft("");
+      setSourceContentDraft("");
       setNotebook(null);
       setLoadingNotebook(true);
       setActiveId(data.notebook.id);
@@ -217,6 +232,80 @@ export function RepasaLibrosClient({ assistantEnabled }: { assistantEnabled: boo
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t("repasa.error"));
       setTitleDraft(notebook.title);
+    }
+  }
+
+  async function addSource(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!notebook || savingSource) return;
+    setSavingSource(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/repasa-libros/cuadernos/${encodeURIComponent(notebook.id)}/fuentes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: sourceTitleDraft, content: sourceContentDraft }),
+      });
+      const data = await readStudyResponse<{ source?: StudySource } & ApiError>(response, t("repasa.error"));
+      if (!response.ok || !data.source) throw new Error(data.error || t("repasa.error"));
+      setNotebook((current) => current?.id === notebook.id
+        ? { ...current, sources: [...current.sources, data.source!] }
+        : current);
+      setNotebooks((current) => current.map((item) =>
+        item.id === notebook.id ? { ...item, updatedAt: new Date().toISOString() } : item,
+      ));
+      setSourceTitleDraft("");
+      setSourceContentDraft("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t("repasa.error"));
+    } finally {
+      setSavingSource(false);
+    }
+  }
+
+  async function updateSource(sourceId: string, enabled: boolean) {
+    if (!notebook || savingSource) return;
+    setSavingSource(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/repasa-libros/fuentes/${encodeURIComponent(sourceId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled }),
+      });
+      const data = await readStudyResponse<{ source?: StudySource } & ApiError>(response, t("repasa.error"));
+      if (!response.ok || !data.source) throw new Error(data.error || t("repasa.error"));
+      setNotebook((current) => current?.id === notebook.id
+        ? { ...current, sources: current.sources.map((source) => source.id === sourceId ? data.source! : source) }
+        : current);
+      setNotebooks((current) => current.map((item) =>
+        item.id === notebook.id ? { ...item, updatedAt: new Date().toISOString() } : item,
+      ));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t("repasa.error"));
+    } finally {
+      setSavingSource(false);
+    }
+  }
+
+  async function deleteSource(sourceId: string) {
+    if (!notebook || savingSource) return;
+    setSavingSource(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/repasa-libros/fuentes/${encodeURIComponent(sourceId)}`, { method: "DELETE" });
+      const data = await readStudyResponse<{ deletedId?: string } & ApiError>(response, t("repasa.error"));
+      if (!response.ok || !data.deletedId) throw new Error(data.error || t("repasa.error"));
+      setNotebook((current) => current?.id === notebook.id
+        ? { ...current, sources: current.sources.filter((source) => source.id !== sourceId) }
+        : current);
+      setNotebooks((current) => current.map((item) =>
+        item.id === notebook.id ? { ...item, updatedAt: new Date().toISOString() } : item,
+      ));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t("repasa.error"));
+    } finally {
+      setSavingSource(false);
     }
   }
 
@@ -375,6 +464,8 @@ export function RepasaLibrosClient({ assistantEnabled }: { assistantEnabled: boo
                   <button
                     type="button"
                     onClick={() => {
+                      setSourceTitleDraft("");
+                      setSourceContentDraft("");
                       setNotebook(null);
                       setLoadingNotebook(true);
                       setActiveId(item.id);
@@ -486,6 +577,82 @@ export function RepasaLibrosClient({ assistantEnabled }: { assistantEnabled: boo
               </>
             )}
           </section>
+
+          {notebook ? (
+            <section className="border-2 border-line bg-surface p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-[19px] font-bold">{t("repasa.sources")}</h2>
+                  <p className="mt-1 text-[12px] leading-relaxed text-ink-faint">{t("repasa.sourcesDescription")}</p>
+                </div>
+                <span className="tag-muted shrink-0">{notebook.sources.length}/20</span>
+              </div>
+
+              <form onSubmit={addSource} className="mt-4 grid gap-2">
+                <label htmlFor="repasa-source-title" className="text-[12px] font-semibold">{t("repasa.sourceTitle")}</label>
+                <input
+                  id="repasa-source-title"
+                  className="field w-full"
+                  value={sourceTitleDraft}
+                  onChange={(event) => setSourceTitleDraft(event.target.value)}
+                  placeholder={t("repasa.sourceTitlePlaceholder")}
+                  maxLength={120}
+                  disabled={savingSource || notebook.sources.length >= 20}
+                />
+                <label htmlFor="repasa-source-content" className="text-[12px] font-semibold">{t("repasa.sourceContent")}</label>
+                <textarea
+                  id="repasa-source-content"
+                  className="field min-h-28 w-full resize-y text-[12px] leading-relaxed"
+                  value={sourceContentDraft}
+                  onChange={(event) => setSourceContentDraft(event.target.value)}
+                  placeholder={t("repasa.sourceContentPlaceholder")}
+                  maxLength={12000}
+                  disabled={savingSource || notebook.sources.length >= 20}
+                />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[10px] text-ink-faint">{sourceContentDraft.length}/12000 · {t("repasa.sourceLimitHint")}</p>
+                  <button
+                    type="submit"
+                    disabled={savingSource || notebook.sources.length >= 20 || !sourceTitleDraft.trim() || !sourceContentDraft.trim()}
+                    className="btn-primary btn-sm"
+                  >
+                    {savingSource ? t("repasa.addingSource") : t("repasa.addSource")}
+                  </button>
+                </div>
+              </form>
+
+              {notebook.sources.length === 0 ? (
+                <p className="mt-4 border border-dashed border-hairline p-3 text-[12px] leading-relaxed text-ink-faint">{t("repasa.noSources")}</p>
+              ) : (
+                <ul className="mt-4 grid gap-2">
+                  {notebook.sources.map((source) => (
+                    <li key={source.id} className="border border-hairline bg-paper p-3">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <label className="flex min-w-0 items-start gap-2 text-[12px] font-semibold">
+                          <input
+                            type="checkbox"
+                            checked={source.enabled}
+                            aria-label={`${t("repasa.includeSource")} ${source.title}`}
+                            onChange={(event) => void updateSource(source.id, event.target.checked)}
+                            disabled={savingSource}
+                            className="mt-0.5"
+                          />
+                          <span className="break-words">{source.title}</span>
+                        </label>
+                        <button type="button" className="btn-ghost btn-sm" onClick={() => void deleteSource(source.id)} disabled={savingSource}>
+                          {t("repasa.deleteSource")}
+                        </button>
+                      </div>
+                      <details className="mt-2 text-[11px] text-ink-faint">
+                        <summary className="cursor-pointer font-semibold">{t("repasa.sourcePreview")}</summary>
+                        <p className="mt-2 max-h-40 overflow-y-auto whitespace-pre-wrap leading-relaxed">{source.content}</p>
+                      </details>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ) : null}
 
           {notebook ? (
             <section className="flex flex-1 flex-col border-2 border-line bg-surface p-4 sm:p-5">

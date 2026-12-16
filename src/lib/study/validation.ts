@@ -14,6 +14,15 @@ export const createStudyNotebookSchema = z.object({
   bookId: z.string().trim().min(1).max(100),
 });
 
+export const createStudySourceSchema = z.object({
+  title: z.string().trim().min(1).max(120),
+  content: z.string().trim().min(1).max(12000),
+});
+
+export const updateStudySourceSchema = z.object({
+  enabled: z.boolean(),
+});
+
 export const updateStudyNotebookSchema = z
   .object({
     title: z.string().trim().min(1).max(100).optional(),

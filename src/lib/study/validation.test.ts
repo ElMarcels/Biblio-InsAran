@@ -3,8 +3,10 @@ import { describe, it } from "node:test";
 
 import {
   createStudyNotebookSchema,
+  createStudySourceSchema,
   studyRequestSchema,
   updateStudyNotebookSchema,
+  updateStudySourceSchema,
 } from "./validation";
 
 describe("validación de cuadernos de estudio", () => {
@@ -34,5 +36,16 @@ describe("validación de cuadernos de estudio", () => {
       studyRequestSchema.safeParse({ notebookId: "book-1", type: "delete-everything" }).success,
       false,
     );
+  });
+
+  it("valida y normaliza fuentes de texto y permite cambiar su inclusión", () => {
+    assert.deepEqual(
+      createStudySourceSchema.parse({ title: "  Apuntes  ", content: "  Una fuente útil.  " }),
+      { title: "Apuntes", content: "Una fuente útil." },
+    );
+    assert.equal(createStudySourceSchema.safeParse({ title: "", content: "texto" }).success, false);
+    assert.equal(createStudySourceSchema.safeParse({ title: "Notas", content: "x".repeat(12001) }).success, false);
+    assert.equal(updateStudySourceSchema.safeParse({ enabled: false }).success, true);
+    assert.equal(updateStudySourceSchema.safeParse({ enabled: "false" }).success, false);
   });
 });

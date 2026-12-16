@@ -882,6 +882,7 @@ model StudyNotebook {
 
   messages  StudyMessage[]
   artifacts StudyArtifact[]
+  sources   StudySource[]
 
   @@index([ownerUserId, updatedAt])
   @@index([ownerReaderId, updatedAt])
@@ -909,6 +910,20 @@ model StudyArtifact {
   title      String
   content    String        @db.Text
   createdAt  DateTime      @default(now())
+
+  @@index([notebookId, createdAt])
+}
+
+/// Fuente de texto añadida por la persona a un cuaderno de estudio.
+model StudySource {
+  id         String        @id @default(cuid())
+  notebookId String
+  notebook   StudyNotebook @relation(fields: [notebookId], references: [id], onDelete: Cascade)
+  title      String
+  content    String        @db.Text
+  enabled    Boolean       @default(true)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
 
   @@index([notebookId, createdAt])
 }

@@ -101,7 +101,8 @@ export function AssistantOrb({
     pathname === "/login" ||
     pathname === "/mi-biblioteca" ||
     pathname === "/mi-biblioteca/cambio-pin" ||
-    pathname === "/asistente";
+    pathname === "/asistente" ||
+    pathname === "/repasa-libros";
 
   const scope: AssistantScope =
     hasStaff && pathname.startsWith("/panel")
@@ -312,6 +313,20 @@ export function AssistantOrb({
                     </span>
                     <span className="mt-1 block text-[12px] text-ink-faint">
                       {t("assistant.menuSchoolReadingsDescription")}
+                    </span>
+                  </Link>
+                ) : null}
+                {hasReader || hasStaff ? (
+                  <Link
+                    href="/repasa-libros"
+                    onClick={() => setOpen(false)}
+                    className="border-2 border-line bg-paper p-3 transition-colors hover:bg-surface"
+                  >
+                    <span className="block font-display text-[16px] font-bold">
+                      {t("assistant.menuRepasa")}
+                    </span>
+                    <span className="mt-1 block text-[12px] text-ink-faint">
+                      {t("assistant.menuRepasaDescription")}
                     </span>
                   </Link>
                 ) : null}

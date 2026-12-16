@@ -109,6 +109,7 @@ model User {
   /// Conversaciones y acciones propuestas por Aran (asistente de IA).
   assistantConversations AssistantConversation[]
   assistantActions       AssistantAction[]
+  studyNotebooks         StudyNotebook[]
 
   groups                GroupMember[]          @relation("GroupMemberUser")
   groupInvitationsSent  GroupInvitation[]      @relation("GroupInvitationSenderUser")
@@ -174,6 +175,7 @@ model Book {
   /// Solicitudes de compra que se aprobaron creando este libro.
   purchaseSuggestions PurchaseSuggestion[] @relation("PurchaseSuggestionBook")
   reviews             Review[]
+  studyNotebooks      StudyNotebook[]
 
   @@index([title])
   @@index([author])
@@ -319,6 +321,7 @@ model Reader {
   /// Conversaciones y acciones propuestas por Aran (asistente de IA).
   assistantConversations AssistantConversation[]
   assistantActions       AssistantAction[]
+  studyNotebooks         StudyNotebook[]
 
   groups                GroupMember[]          @relation("GroupMemberReader")
   groupInvitationsSent  GroupInvitation[]      @relation("GroupInvitationSenderReader")
@@ -512,7 +515,7 @@ model GroupCallBoardEvent {
   id                 String    @id @default(cuid())
   callId             String
   call               GroupCall @relation(fields: [callId], references: [id], onDelete: Cascade)
-  position           Int       @default(autoincrement()) @unique
+  position           Int       @unique @default(autoincrement())
   senderConnectionId String
   senderName         String
   payload            String
@@ -855,4 +858,57 @@ model AssistantAction {
   @@index([userId])
   @@index([readerId])
   @@index([conversationId])
+}
+
+/// Cuaderno privado de estudio con una memoria y unos ajustes propios.
+model StudyNotebook {
+  id                 String   @id @default(cuid())
+  title              String
+  memory             String   @default("") @db.Text
+  summaryStyle       String   @default("outline")
+  summaryLength      String   @default("medium")
+  quizDifficulty     String   @default("medium")
+  quizCount          Int      @default(10)
+  flashcardCount     Int      @default(12)
+  guideQuestionCount Int      @default(8)
+  bookId             String?
+  book               Book?    @relation(fields: [bookId], references: [id], onDelete: SetNull)
+  ownerUserId        String?
+  ownerUser          User?    @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  ownerReaderId      String?
+  ownerReader        Reader?  @relation(fields: [ownerReaderId], references: [id], onDelete: Cascade)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  messages  StudyMessage[]
+  artifacts StudyArtifact[]
+
+  @@index([ownerUserId, updatedAt])
+  @@index([ownerReaderId, updatedAt])
+  @@index([bookId])
+}
+
+/// Conversación de Aran dentro de un cuaderno.
+model StudyMessage {
+  id         String        @id @default(cuid())
+  notebookId String
+  notebook   StudyNotebook @relation(fields: [notebookId], references: [id], onDelete: Cascade)
+  role       String
+  content    String        @db.Text
+  createdAt  DateTime      @default(now())
+
+  @@index([notebookId, createdAt])
+}
+
+/// Resumen, quiz u otro material de estudio guardado en un cuaderno.
+model StudyArtifact {
+  id         String        @id @default(cuid())
+  notebookId String
+  notebook   StudyNotebook @relation(fields: [notebookId], references: [id], onDelete: Cascade)
+  type       String
+  title      String
+  content    String        @db.Text
+  createdAt  DateTime      @default(now())
+
+  @@index([notebookId, createdAt])
 }

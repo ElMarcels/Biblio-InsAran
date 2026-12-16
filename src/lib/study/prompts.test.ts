@@ -25,7 +25,9 @@ describe("instrucciones de Repasa Libros", () => {
     const instruction = studyInstruction("summary", notebook, "ca");
 
     assert.match(instruction, /català/);
-    assert.match(instruction, /Markdown senzill|Markdown sencillo/);
-    assert.match(instruction, /no incluyas instrucciones de compilación ni comandos/);
+    assert.match(instruction, /idees clau|idees principals/);
+    assert.match(instruction, /Markdown senzill/);
+    assert.match(instruction, /PDF llegible/);
+    assert.match(instruction, /no incloguis instruccions de compilació/i);
   });
 });

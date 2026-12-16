@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { BookCover } from "@/components/BookCover";
 import { Markdown } from "@/components/Markdown";
 import { useLocale, useT } from "@/components/i18n/LocaleProvider";
-import { readStudyResponse } from "@/lib/study/api-response";
+import { fetchStudyWithRetry, readStudyResponse, studyErrorMessage } from "@/lib/study/api-response";
 import type { StudySettings } from "@/lib/study/validation";
 
 type CatalogBook = {
@@ -96,12 +96,12 @@ export function RepasaLibrosClient({ assistantEnabled }: { assistantEnabled: boo
   const loadBookResults = useCallback(async (query: string) => {
     setSearchingBooks(true);
     try {
-      const response = await fetch(`/api/repasa-libros/libros?q=${encodeURIComponent(query)}`);
+      const response = await fetchStudyWithRetry(`/api/repasa-libros/libros?q=${encodeURIComponent(query)}`);
       const data = await readStudyResponse<{ books?: CatalogBook[] } & ApiError>(response, t("repasa.error"));
       if (!response.ok) throw new Error(data.error || t("repasa.error"));
       setBookResults(data.books ?? []);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("repasa.error"));
+      setError(studyErrorMessage(cause, t("repasa.error"), t("repasa.connectionError")));
     } finally {
       setSearchingBooks(false);
     }
@@ -111,7 +111,7 @@ export function RepasaLibrosClient({ assistantEnabled }: { assistantEnabled: boo
     let active = true;
     async function loadNotebooks() {
       try {
-        const response = await fetch("/api/repasa-libros/cuadernos");
+        const response = await fetchStudyWithRetry("/api/repasa-libros/cuadernos");
         const data = await readStudyResponse<{ notebooks?: NotebookSummary[] } & ApiError>(response, t("repasa.error"));
         if (!response.ok) throw new Error(data.error || t("repasa.error"));
         if (!active) return;
@@ -122,7 +122,7 @@ export function RepasaLibrosClient({ assistantEnabled }: { assistantEnabled: boo
           setActiveId(items[0].id);
         }
       } catch (cause) {
-        if (active) setError(cause instanceof Error ? cause.message : t("repasa.error"));
+        if (active) setError(studyErrorMessage(cause, t("repasa.error"), t("repasa.connectionError")));
       } finally {
         if (active) setLoadingList(false);
       }
@@ -136,7 +136,7 @@ export function RepasaLibrosClient({ assistantEnabled }: { assistantEnabled: boo
   useEffect(() => {
     if (!activeId) return;
     let active = true;
-    fetch(`/api/repasa-libros/cuadernos/${encodeURIComponent(activeId)}`)
+    fetchStudyWithRetry(`/api/repasa-libros/cuadernos/${encodeURIComponent(activeId)}`)
       .then(async (response) => {
         const data = await readStudyResponse<{ notebook?: StudyNotebook } & ApiError>(response, t("repasa.error"));
         if (!response.ok || !data.notebook) throw new Error(data.error || t("repasa.error"));
@@ -146,7 +146,7 @@ export function RepasaLibrosClient({ assistantEnabled }: { assistantEnabled: boo
         setTitleDraft(data.notebook.title);
       })
       .catch((cause: unknown) => {
-        if (active) setError(cause instanceof Error ? cause.message : t("repasa.error"));
+        if (active) setError(studyErrorMessage(cause, t("repasa.error"), t("repasa.connectionError")));
       })
       .finally(() => {
         if (active) setLoadingNotebook(false);

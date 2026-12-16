@@ -131,6 +131,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <AssistantOrb
             hasStaff={Boolean(user)}
             hasReader={Boolean(reader)}
+            canManageChangelog={user?.displayName === "Marcel Nart"}
             assistantEnabled={isAssistantEnabled()}
           />
         </LocaleProvider>

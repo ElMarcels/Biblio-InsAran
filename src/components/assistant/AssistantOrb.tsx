@@ -84,10 +84,12 @@ function contextualSuggestions(pathname: string, scope: AssistantScope): string[
 export function AssistantOrb({
   hasStaff,
   hasReader,
+  canManageChangelog,
   assistantEnabled,
 }: {
   hasStaff: boolean;
   hasReader: boolean;
+  canManageChangelog: boolean;
   assistantEnabled: boolean;
 }) {
   const t = useT();
@@ -341,6 +343,20 @@ export function AssistantOrb({
                     </span>
                     <span className="mt-1 block text-[12px] text-ink-faint">
                       {t("assistant.menuIdeasDescription")}
+                    </span>
+                  </Link>
+                ) : null}
+                {canManageChangelog ? (
+                  <Link
+                    href="/panel/changelog"
+                    onClick={() => setOpen(false)}
+                    className="border-2 border-line bg-paper p-3 transition-colors hover:bg-surface"
+                  >
+                    <span className="block font-display text-[16px] font-bold">
+                      {t("assistant.menuManageChangelog")}
+                    </span>
+                    <span className="mt-1 block text-[12px] text-ink-faint">
+                      {t("assistant.menuManageChangelogDescription")}
                     </span>
                   </Link>
                 ) : null}

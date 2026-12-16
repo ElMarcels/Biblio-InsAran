@@ -1693,7 +1693,7 @@
   "repasa.send": "Enviar a AranAI",
   "repasa.sourceWarning": "El catálogo no incluye el texto íntegro del libro. Añade apuntes o fuentes de estudio; revisa las respuestas de la IA antes de usarlas.",
   "repasa.settings": "Parámetros del Studio",
-  "repasa.studio": "Studio de estudio",
+  "repasa.studio": "Studio",
   "repasa.studioDescription": "Elige un material y configura el nivel y el formato que quieres.",
   "repasa.styleKeyPoints": "Ideas clave",
   "repasa.styleOutline": "Esquema por secciones",

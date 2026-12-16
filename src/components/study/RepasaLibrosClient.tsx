@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { BookCover } from "@/components/BookCover";
 import { Markdown } from "@/components/Markdown";
 import { useLocale, useT } from "@/components/i18n/LocaleProvider";
+import { readStudyResponse } from "@/lib/study/api-response";
 import type { StudySettings } from "@/lib/study/validation";
 
 type CatalogBook = {
@@ -83,7 +84,7 @@ export function RepasaLibrosClient({ assistantEnabled }: { assistantEnabled: boo
     setSearchingBooks(true);
     try {
       const response = await fetch(`/api/repasa-libros/libros?q=${encodeURIComponent(query)}`);
-      const data = (await response.json()) as { books?: CatalogBook[] } & ApiError;
+      const data = await readStudyResponse<{ books?: CatalogBook[] } & ApiError>(response, t("repasa.error"));
       if (!response.ok) throw new Error(data.error || t("repasa.error"));
       setBookResults(data.books ?? []);
     } catch (cause) {
@@ -98,7 +99,7 @@ export function RepasaLibrosClient({ assistantEnabled }: { assistantEnabled: boo
     async function loadNotebooks() {
       try {
         const response = await fetch("/api/repasa-libros/cuadernos");
-        const data = (await response.json()) as { notebooks?: NotebookSummary[] } & ApiError;
+        const data = await readStudyResponse<{ notebooks?: NotebookSummary[] } & ApiError>(response, t("repasa.error"));
         if (!response.ok) throw new Error(data.error || t("repasa.error"));
         if (!active) return;
         const items = data.notebooks ?? [];
@@ -124,7 +125,7 @@ export function RepasaLibrosClient({ assistantEnabled }: { assistantEnabled: boo
     let active = true;
     fetch(`/api/repasa-libros/cuadernos/${encodeURIComponent(activeId)}`)
       .then(async (response) => {
-        const data = (await response.json()) as { notebook?: StudyNotebook } & ApiError;
+        const data = await readStudyResponse<{ notebook?: StudyNotebook } & ApiError>(response, t("repasa.error"));
         if (!response.ok || !data.notebook) throw new Error(data.error || t("repasa.error"));
         if (!active) return;
         setNotebook(data.notebook);
@@ -162,7 +163,7 @@ export function RepasaLibrosClient({ assistantEnabled }: { assistantEnabled: boo
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title: selectedBook.title, bookId: selectedBook.id }),
       });
-      const data = (await response.json()) as { notebook?: NotebookSummary } & ApiError;
+      const data = await readStudyResponse<{ notebook?: NotebookSummary } & ApiError>(response, t("repasa.error"));
       if (!response.ok || !data.notebook) throw new Error(data.error || t("repasa.error"));
       setNotebooks((current) => [data.notebook!, ...current]);
       setSelectedBook(null);
@@ -185,7 +186,7 @@ export function RepasaLibrosClient({ assistantEnabled }: { assistantEnabled: boo
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(patch),
     });
-    const data = (await response.json()) as { notebook?: Partial<StudyNotebook> } & ApiError;
+    const data = await readStudyResponse<{ notebook?: Partial<StudyNotebook> } & ApiError>(response, t("repasa.error"));
     if (!response.ok) throw new Error(data.error || t("repasa.error"));
     if (data.notebook) {
       setNotebook((current) => current?.id === currentId ? { ...current, ...data.notebook } : current);
@@ -241,11 +242,11 @@ export function RepasaLibrosClient({ assistantEnabled }: { assistantEnabled: boo
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ notebookId: notebook.id, type, prompt, locale }),
       });
-      const data = await response.json() as {
+      const data = await readStudyResponse<{
         userMessage?: NotebookMessage;
         assistantMessage?: NotebookMessage;
         artifact?: StudyArtifact | null;
-      } & ApiError;
+      } & ApiError>(response, t("repasa.error"));
       if (!response.ok || !data.userMessage || !data.assistantMessage) {
         throw new Error(data.error || t("repasa.error"));
       }

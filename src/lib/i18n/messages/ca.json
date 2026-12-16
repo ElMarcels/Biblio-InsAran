@@ -1693,7 +1693,7 @@
   "repasa.send": "Envia a l'AranAI",
   "repasa.sourceWarning": "El catàleg no inclou el text íntegre del llibre. Afegeix apunts o fonts d'estudi; revisa les respostes de la IA abans de fer-les servir.",
   "repasa.settings": "Paràmetres de l'Studio",
-  "repasa.studio": "Studio d'estudi",
+  "repasa.studio": "Studio",
   "repasa.studioDescription": "Tria un material i configura el nivell i el format que vols.",
   "repasa.styleKeyPoints": "Idees clau",
   "repasa.styleOutline": "Esquema per seccions",

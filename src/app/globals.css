@@ -869,16 +869,129 @@
 @keyframes aran-in {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.97);
+    transform: translate3d(22px, 36px, 0) scale(0.84) rotate(3deg);
+    filter: blur(8px) saturate(1.4);
+  }
+  68% {
+    opacity: 1;
+    transform: translate3d(-2px, -3px, 0) scale(1.015) rotate(-0.5deg);
+    filter: blur(0) saturate(1.08);
   }
   to {
     opacity: 1;
-    transform: none;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0);
+    filter: blur(0) saturate(1);
   }
 }
 
 .aran-panel {
-  animation: aran-in 260ms var(--ease-out-quart) both;
+  transform-origin: bottom right;
+  animation: aran-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes aran-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.aran-backdrop {
+  animation: aran-backdrop-in 320ms ease-out both;
+}
+
+@keyframes aran-orb-awaken {
+  0% {
+    scale: 1;
+    filter: brightness(1);
+  }
+  38% {
+    scale: 1.24;
+    filter: brightness(1.65);
+  }
+  72% {
+    scale: 0.96;
+    filter: brightness(1.18);
+  }
+  100% {
+    scale: 1;
+    filter: brightness(1);
+  }
+}
+
+.aran-launcher--open .aran-orb {
+  animation:
+    aran-orb-spin 6s linear infinite,
+    aran-orb-awaken 720ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+
+.aran-menu-card {
+  position: relative;
+  isolation: isolate;
+}
+
+.aran-menu-card::before {
+  position: absolute;
+  z-index: 0;
+  inset: -4rem -3rem auto 20%;
+  height: 16rem;
+  background: radial-gradient(ellipse at top right, rgb(139 92 246 / 0.18), transparent 68%);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  animation: aran-menu-glow 900ms ease-out 80ms both;
+}
+
+@keyframes aran-menu-glow {
+  20% { opacity: 1; }
+  100% { opacity: 0.45; }
+}
+
+.aran-menu-heading,
+.aran-menu-options {
+  position: relative;
+  z-index: 1;
+}
+
+.aran-menu-heading {
+  animation: aran-menu-heading-in 440ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+
+@keyframes aran-menu-heading-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.aran-menu-options > :nth-child(1) { --aran-item-delay: 60ms; }
+.aran-menu-options > :nth-child(2) { --aran-item-delay: 105ms; }
+.aran-menu-options > :nth-child(3) { --aran-item-delay: 150ms; }
+.aran-menu-options > :nth-child(4) { --aran-item-delay: 195ms; }
+.aran-menu-options > :nth-child(5) { --aran-item-delay: 240ms; }
+.aran-menu-options > :nth-child(6) { --aran-item-delay: 285ms; }
+.aran-menu-options > :nth-child(7) { --aran-item-delay: 330ms; }
+
+.aran-menu-item {
+  transform-origin: left center;
+  animation: aran-menu-item-in 380ms cubic-bezier(0.2, 0.85, 0.25, 1) var(--aran-item-delay, 60ms) both;
+}
+
+@keyframes aran-menu-item-in {
+  from {
+    opacity: 0;
+    transform: translateX(18px) scale(0.96);
+  }
+  72% {
+    opacity: 1;
+    transform: translateX(-2px) scale(1.01);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
 }
 
 .aran-launcher {

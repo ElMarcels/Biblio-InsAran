@@ -45,11 +45,21 @@ export function GroupRoom({
   const [editingGroup, setEditingGroup] = useState(false);
   const [savingGroup, setSavingGroup] = useState(false);
   const [deletingGroup, setDeletingGroup] = useState(false);
+  const [confirmingGroupDeletion, setConfirmingGroupDeletion] = useState(false);
   const [groupError, setGroupError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const lastMessageAtRef = useRef(initialMessages.at(-1)?.createdAt ?? null);
   const headers = { "Content-Type": "application/json", "x-aranos-actor": actorType };
   const endpoint = `/api/grupos/${group.id}`;
+
+  useEffect(() => {
+    if (!confirmingGroupDeletion) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && !deletingGroup) setConfirmingGroupDeletion(false);
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [confirmingGroupDeletion, deletingGroup]);
 
   const appendMessages = useCallback((incoming: Message[]) => {
     setMessages((current) => {
@@ -193,7 +203,6 @@ export function GroupRoom({
   }
 
   async function deleteGroup() {
-    if (!window.confirm(t("groups.deleteConfirm", { name: group.name }))) return;
     setDeletingGroup(true);
     setGroupError(null);
     try {
@@ -201,12 +210,14 @@ export function GroupRoom({
       const data = await response.json();
       if (!response.ok) {
         setGroupError(data.error ?? "groups.errors.deleteFailed");
+        setConfirmingGroupDeletion(false);
         return;
       }
       router.push(basePath);
       router.refresh();
     } catch {
       setGroupError("groups.errors.network");
+      setConfirmingGroupDeletion(false);
     } finally {
       setDeletingGroup(false);
     }
@@ -308,7 +319,7 @@ export function GroupRoom({
                   <button type="button" onClick={() => setEditingGroup(true)} className="btn-outline btn-sm">
                     {t("groups.editGroup")}
                   </button>
-                  <button type="button" disabled={deletingGroup} onClick={deleteGroup} className="btn-outline btn-sm text-danger disabled:opacity-50">
+                  <button type="button" disabled={deletingGroup} onClick={() => setConfirmingGroupDeletion(true)} className="btn-outline btn-sm text-danger disabled:opacity-50">
                     {deletingGroup ? t("groups.deleting") : t("groups.deleteGroup")}
                   </button>
                 </div>
@@ -371,6 +382,47 @@ export function GroupRoom({
           ) : null}
         </aside>
       </div>
+
+      {role === "OWNER" && confirmingGroupDeletion ? (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-ink/60 p-4 backdrop-blur-sm"
+          role="presentation"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-group-title"
+            aria-describedby="delete-group-description"
+            className="animate-scale-in w-full max-w-md border-2 border-line bg-surface p-6 shadow-[8px_8px_0_0_var(--color-line)]"
+          >
+            <h2 id="delete-group-title" className="font-display text-[20px] font-bold">
+              {t("groups.deleteGroup")}
+            </h2>
+            <p id="delete-group-description" className="mt-3 text-[14px] leading-relaxed text-ink-soft">
+              {t("groups.deleteConfirm", { name: group.name })}
+            </p>
+            <div className="mt-6 flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                autoFocus
+                disabled={deletingGroup}
+                onClick={() => setConfirmingGroupDeletion(false)}
+                className="btn-outline btn-sm disabled:opacity-50"
+              >
+                {t("groups.cancel")}
+              </button>
+              <button
+                type="button"
+                disabled={deletingGroup}
+                onClick={deleteGroup}
+                className="btn-outline btn-sm text-danger disabled:opacity-50"
+              >
+                {deletingGroup ? t("groups.deleting") : t("groups.deleteGroup")}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

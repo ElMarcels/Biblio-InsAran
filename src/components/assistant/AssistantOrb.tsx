@@ -220,7 +220,7 @@ export function AssistantOrb({
         <button
           type="button"
           aria-label={t("assistant.close")}
-          className="fixed inset-0 z-[80] cursor-default bg-ink/20 backdrop-blur-[1px]"
+          className="aran-backdrop fixed inset-0 z-[80] cursor-default bg-ink/20 backdrop-blur-[1px]"
           onClick={() => setOpen(false)}
         />
       ) : null}
@@ -245,8 +245,8 @@ export function AssistantOrb({
               />
             </div>
           ) : (
-            <div className="border-2 border-line bg-surface p-5 shadow-[8px_8px_0_0_var(--color-line)]">
-              <div className="mb-4">
+            <div className="aran-menu-card border-2 border-line bg-surface p-5 shadow-[8px_8px_0_0_var(--color-line)]">
+              <div className="aran-menu-heading mb-4">
                 <p className="micro">{t("assistant.name")}</p>
                 <h2 className="mt-1 font-display text-[22px] font-bold">
                   {t("assistant.menuTitle")}
@@ -255,7 +255,7 @@ export function AssistantOrb({
                   {t("assistant.menuIntro")}
                 </p>
               </div>
-              <div className="flex flex-col gap-2">
+              <div className="aran-menu-options flex flex-col gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -266,7 +266,7 @@ export function AssistantOrb({
                       router.push("/asistente");
                     }
                   }}
-                  className="border-2 border-line bg-paper p-3 text-left transition-colors hover:bg-surface"
+                  className="aran-menu-item border-2 border-line bg-paper p-3 text-left transition-colors hover:bg-surface"
                 >
                   <span className="block font-display text-[16px] font-bold">
                     {t("assistant.menuAranAI")}
@@ -278,7 +278,7 @@ export function AssistantOrb({
                 <Link
                   href="/novedades"
                   onClick={() => setOpen(false)}
-                  className="border-2 border-line bg-paper p-3 transition-colors hover:bg-surface"
+                  className="aran-menu-item border-2 border-line bg-paper p-3 transition-colors hover:bg-surface"
                 >
                   <span className="block font-display text-[16px] font-bold">
                     {t("assistant.menuNews")}
@@ -294,7 +294,7 @@ export function AssistantOrb({
                       setChatInitialPrompt(t("assistant.reviewWorkshopStart"));
                       setPanelView("chat");
                     }}
-                    className="border-2 border-line bg-paper p-3 text-left transition-colors hover:bg-surface"
+                    className="aran-menu-item border-2 border-line bg-paper p-3 text-left transition-colors hover:bg-surface"
                   >
                     <span className="block font-display text-[16px] font-bold">
                       {t("assistant.menuReviewWorkshop")}
@@ -308,7 +308,7 @@ export function AssistantOrb({
                   <Link
                     href="/lecturas-curso"
                     onClick={() => setOpen(false)}
-                    className="border-2 border-line bg-paper p-3 transition-colors hover:bg-surface"
+                    className="aran-menu-item border-2 border-line bg-paper p-3 transition-colors hover:bg-surface"
                   >
                     <span className="block font-display text-[16px] font-bold">
                       {t("assistant.menuSchoolReadings")}
@@ -322,7 +322,7 @@ export function AssistantOrb({
                   <Link
                     href="/repasa-libros"
                     onClick={() => setOpen(false)}
-                    className="border-2 border-line bg-paper p-3 transition-colors hover:bg-surface"
+                    className="aran-menu-item border-2 border-line bg-paper p-3 transition-colors hover:bg-surface"
                   >
                     <span className="block font-display text-[16px] font-bold">
                       {t("assistant.menuRepasa")}
@@ -336,7 +336,7 @@ export function AssistantOrb({
                   <Link
                     href="/panel/aran/ideas"
                     onClick={() => setOpen(false)}
-                    className="border-2 border-line bg-paper p-3 transition-colors hover:bg-surface"
+                    className="aran-menu-item border-2 border-line bg-paper p-3 transition-colors hover:bg-surface"
                   >
                     <span className="block font-display text-[16px] font-bold">
                       {t("assistant.menuIdeas")}
@@ -350,7 +350,7 @@ export function AssistantOrb({
                   <Link
                     href="/panel/changelog"
                     onClick={() => setOpen(false)}
-                    className="border-2 border-line bg-paper p-3 transition-colors hover:bg-surface"
+                    className="aran-menu-item border-2 border-line bg-paper p-3 transition-colors hover:bg-surface"
                   >
                     <span className="block font-display text-[16px] font-bold">
                       {t("assistant.menuManageChangelog")}
